@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Snake Bank - Play snake game and earn real money. Banking simulation with instant withdrawals.">
+    <meta name="theme-color" content="#00d4aa">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Snake Bank">
+    
+    <title>Snake Bank - Play & Earn</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-512.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --success: #00d4aa;
+            --danger: #ff6b6b;
+            --warning: #ffd93d;
+            --text-light: #ffffff;
+            --text-dark: #1a1a2e;
+            --border-radius: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--primary);
+            position: relative;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .screen {
+            display: none;
+            padding: 20px 20px 100px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--success), var(--warning));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--success), var(--warning));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .profile-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .balance-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .balance-amount {
+            font-size: 2.5em;
+            font-weight: 800;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .balance-status {
+            font-size: 0.85em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-card {
+            background: var(--secondary);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-label {
+            font-size: 0.8em;
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .info-value.success {
+            color: var(--success);
+        }
+
+        .info-value.warning {
+            color: var(--warning);
+        }
+
+        .info-value.danger {
+            color: var(--danger);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .action-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--success), #00b894);
+            color: var(--text-light);
+        }
+
+        .action-btn.secondary {
+            background: var(--secondary);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .transaction-history {
+            margin-top: 30px;
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .transaction-item {
+            background: var(--secondary);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-type {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .transaction-date {
+            font-size: 0.8em;
+            opacity: 0.6;
+        }
+
+        .transaction-amount {
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        .transaction-amount.positive {
+            color: var(--success);
+        }
+
+        .transaction-amount.negative {
+            color: var(--danger);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 480px;
+            width: 100%;
+            background: rgba(22, 33, 62, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-icon {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+        }
+
+        .nav-label {
+            font-size: 0.7em;
+            opacity: 0.6;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active .nav-icon {
+            color: var(--success);
+            transform: scale(1.1);
+        }
+
+        .nav-item.active .nav-label {
+            opacity: 1;
+            color: var(--success);
+        }
+
+        .play-button {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--success), var(--warning));
+            border: 5px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: -35px;
+            box-shadow: 0 0 30px rgba(0, 212, 170, 0.5);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 30px rgba(0, 212, 170, 0.5); }
+            50% { box-shadow: 0 0 50px rgba(0, 212, 170, 0.8); }
+        }
+
+        .play-button:hover {
+            transform: scale(1.1);
+        }
+
+        .play-button:active {
+            transform: scale(0.95);
+        }
+
+        .play-icon {
+            font-size: 2em;
+            color: var(--text-dark);
+            margin-left: 3px;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            background: var(--secondary);
+            border: none;
+            color: var(--text-light);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: var(--accent);
+        }
+
+        .game-balance {
+            background: var(--secondary);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .game-balance.negative {
+            color: var(--danger);
+        }
+
+        .game-canvas-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            background: #2c3e50;
+        }
+
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: opacity 0.3s;
+        }
+
+        .game-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .overlay-content {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .overlay-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .overlay-title {
+            font-size: 2em;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--success);
+        }
+
+        .overlay-subtitle {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .overlay-stats {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--secondary);
+            border-radius: 15px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .stat-label {
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-weight: 700;
+        }
+
+        .stat-value.positive {
+            color: var(--success);
+        }
+
+        .stat-value.negative {
+            color: var(--danger);
+        }
+
+        .play-again-btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, var(--success), #00b894);
+            color: var(--text-light);
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .play-again-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .game-timer {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1.8em;
+            font-weight: 800;
+            color: var(--text-light);
+            z-index: 5;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .game-timer.warning {
+            color: var(--warning);
+            animation: pulse-timer 0.5s infinite;
+        }
+
+        .game-timer.danger {
+            color: var(--danger);
+            animation: pulse-timer 0.3s infinite;
+        }
+
+        @keyframes pulse-timer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .countdown-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 15;
+        }
+
+        .countdown-overlay.active {
+            display: flex;
+        }
+
+        .countdown-number {
+            font-size: 8em;
+            font-weight: 900;
+            color: var(--success);
+            text-shadow: 0 0 30px rgba(76, 217, 100, 0.8);
+            animation: countdown-pulse 1s ease-out;
+        }
+
+        @keyframes countdown-pulse {
+            0% { 
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% { 
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .touch-instruction {
+            text-align: center;
+            margin-bottom: 20px;
+            opacity: 0.7;
+            font-size: 0.9em;
+        }
+
+        .direction-indicator {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border: 15px solid transparent;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .direction-indicator.up {
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-bottom-color: var(--success);
+        }
+
+        .direction-indicator.down {
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-top-color: var(--success);
+        }
+
+        .direction-indicator.left {
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-right-color: var(--success);
+        }
+
+        .direction-indicator.right {
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-left-color: var(--success);
+        }
+
+        .direction-indicator.active {
+            opacity: 1;
+        }
+
+        .game-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .game-btn {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .game-btn.start {
+            background: linear-gradient(135deg, var(--success), #00b894);
+            color: var(--text-light);
+        }
+
+        .game-btn.pause {
+            background: var(--secondary);
+            color: var(--text-light);
+        }
+
+        .game-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--secondary);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: var(--primary);
+            color: var(--text-light);
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--success);
+        }
+
+        .modal-info {
+            background: var(--accent);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .modal-btn.primary {
+            background: linear-gradient(135deg, var(--success), #00b894);
+            color: var(--text-light);
+        }
+
+        .modal-btn.secondary {
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--secondary);
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 3000;
+            animation: slideDown 0.3s ease-out;
+            max-width: 400px;
+            border-left: 4px solid var(--success);
+        }
+
+        @keyframes slideDown {
+            from { transform: translate(-50%, -100px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        .notification.success {
+            border-left-color: var(--success);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        .notification.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            opacity: 0.5;
+        }
+
+        .empty-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .highlight-value {
+            font-size: 1.8em;
+            font-weight: 800;
+            text-align: center;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Home Screen -->
+        <div class="screen active" id="homeScreen">
+            <div class="header">
+                <div class="logo">🐍 Snake Bank</div>
+                <div class="profile-icon">U</div>
+            </div>
+
+            <div class="balance-card">
+                <div class="balance-label">Total Balance</div>
+                <div class="balance-amount" id="totalBalance">₦0</div>
+                <div class="balance-status" id="balanceStatus">Deposit to start playing</div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn primary" onclick="openDepositModal()">Deposit</button>
+                <button class="action-btn secondary" id="withdrawBtn" onclick="openWithdrawModal()">Withdraw</button>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-label">Game Earnings</div>
+                    <div class="info-value" id="totalEarnings">₦0</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Available Distribution</div>
+                    <div class="info-value warning" id="monthlyPool">₦830,000</div>
+                </div>
+            </div>
+
+            <div class="info-card" style="margin-bottom: 30px;">
+                <div class="info-label">Earnings Multiplier</div>
+                <div style="font-size: 0.9em; line-height: 1.6; margin-top: 8px;">
+                    • For every ₦1,000 deposited, food reward increases by <strong style="color: var(--success);">+₦10</strong><br>
+                    • Your current deposit: <strong id="depositDisplay">₦0</strong><br>
+                    • Your food reward: <strong id="foodRewardDisplay">₦10</strong> per rat<br>
+                    • Maximum deposit: <strong style="color: var(--warning);">₦50,000</strong>
+                </div>
+            </div>
+
+            <div class="transaction-history">
+                <div class="section-title">Recent Transactions</div>
+                <div id="transactionList">
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <div>No transactions yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="screen" id="gameScreen">
+            <div class="game-header">
+                <button class="back-btn" onclick="showScreen('homeScreen')">← Back</button>
+                <div class="game-balance" id="gameBalance">₦0</div>
+            </div>
+
+            <div class="game-canvas-wrapper">
+                <canvas id="gameCanvas" width="400" height="600"></canvas>
+                <div class="direction-indicator up" id="indicatorUp"></div>
+                <div class="direction-indicator down" id="indicatorDown"></div>
+                <div class="direction-indicator left" id="indicatorLeft"></div>
+                <div class="direction-indicator right" id="indicatorRight"></div>
+                
+                <!-- Game overlay for start/pause/end -->
+                <div class="game-overlay" id="gameOverlay">
+                    <div class="overlay-content">
+                        <div class="overlay-icon">🎮</div>
+                        <div class="overlay-title">Tap to Start</div>
+                        <div class="overlay-subtitle">Swipe to control • Double-tap to pause</div>
+                    </div>
+                </div>
+
+                <!-- Countdown overlay -->
+                <div class="countdown-overlay" id="countdownOverlay">
+                    <div class="countdown-number" id="countdownNumber">3</div>
+                </div>
+
+                <!-- Timer display -->
+                <div class="game-timer" id="gameTimer">30</div>
+            </div>
+
+            <div class="touch-instruction">
+                <p>👆 Swipe to move • Double-tap to pause • 30 seconds per round</p>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div class="screen" id="settingsScreen">
+            <div class="header">
+                <div class="logo">Settings</div>
+            </div>
+            <div style="padding: 20px;">
+                <div class="info-card" style="margin-bottom: 15px;">
+                    <div class="info-label">App Version</div>
+                    <div class="info-value">1.0.0</div>
+                </div>
+                <div class="info-card" style="margin-bottom: 15px;">
+                    <div class="info-label">Minimum Deposit</div>
+                    <div class="info-value success">₦1,000</div>
+                </div>
+                <div class="info-card" style="margin-bottom: 15px;">
+                    <div class="info-label">Maximum Deposit</div>
+                    <div class="info-value warning">₦50,000</div>
+                </div>
+                <div class="info-card" style="margin-bottom: 15px;">
+                    <div class="info-label">Earnings Multiplier</div>
+                    <div class="info-value success">+₦10 per ₦1K</div>
+                </div>
+                <div class="info-card" style="margin-bottom: 15px;">
+                    <div class="info-label">Death Penalty</div>
+                    <div class="info-value" style="color: var(--danger);">Lose All</div>
+                </div>
+                <div class="info-card" style="margin-bottom: 15px;">
+                    <div class="info-label">Your Food Reward</div>
+                    <div class="info-value success" id="foodRewardValue">₦10/rat</div>
+                </div>
+                <div class="info-card" style="margin-bottom: 15px;">
+                    <div class="info-label">Food Bonus</div>
+                    <div style="font-size: 0.85em; line-height: 1.5; margin-top: 5px;">
+                        Base ₦10 + ₦10 per ₦1,000 deposited
+                    </div>
+                </div>
+                <div class="info-card" style="margin-bottom: 15px;">
+                    <div class="info-label">Withdrawal Day</div>
+                    <div class="info-value warning">Every 30 Days</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Game Rules</div>
+                    <div style="font-size: 0.85em; line-height: 1.5; margin-top: 5px;">
+                        • Survive 30 seconds to keep earnings<br>
+                        • Die before 30s = lose everything<br>
+                        • Pool empty? Only get deposit back
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showScreen('homeScreen')">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Home</div>
+            </div>
+            
+            <div class="play-button" onclick="showScreen('gameScreen')">
+                <div class="play-icon">▶</div>
+            </div>
+            
+            <div class="nav-item" onclick="showScreen('settingsScreen')">
+                <div class="nav-icon">⚙️</div>
+                <div class="nav-label">Settings</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deposit Modal -->
+    <div class="modal" id="depositModal">
+        <div class="modal-content">
+            <div class="modal-title">Make a Deposit</div>
+            <div class="modal-body">
+                <div class="modal-info">
+                    <strong>Earnings Multiplier:</strong> +₦10 food reward per ₦1,000 deposited<br>
+                    <strong>Minimum:</strong> ₦1,000 | <strong>Maximum:</strong> ₦50,000<br>
+                    <strong>Current deposit:</strong> <span id="currentDepositModal">₦0</span>
+                </div>
+                <div class="modal-label">Amount (₦)</div>
+                <input type="number" class="modal-input" id="depositAmount" placeholder="Enter amount" min="1000" step="1000" value="1000" oninput="updateDepositPreview()">
+                <div id="depositPreview" style="font-size: 0.9em; color: var(--success); margin-top: -10px; margin-bottom: 10px;"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn secondary" onclick="closeModal('depositModal')">Cancel</button>
+                <button class="modal-btn primary" onclick="processDeposit()">Confirm Deposit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div class="modal" id="withdrawModal">
+        <div class="modal-content">
+            <div class="modal-title">Withdraw Earnings</div>
+            <div class="modal-body">
+                <div class="modal-info" id="withdrawInfo">
+                    Available this month: ₦830,000<br>
+                    Your total earnings: ₦0<br><br>
+                    <strong>First-come, first-serve!</strong> Withdraw before the monthly limit is reached.
+                </div>
+                <div class="modal-label">You can withdraw:</div>
+                <div class="highlight-value success" id="withdrawableAmount">₦0</div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn secondary" onclick="closeModal('withdrawModal')">Cancel</button>
+                <button class="modal-btn primary" id="confirmWithdrawBtn" onclick="processWithdraw()">Confirm Withdrawal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // App State
+        let currentScreen = 'homeScreen';
+        
+        // RESET BALANCE - Uncomment these 5 lines to reset everything to zero
+        localStorage.removeItem('snakeBankDeposited');
+        localStorage.removeItem('snakeBankEarnings');
+        localStorage.removeItem('snakeBankHasDeposited');
+        localStorage.removeItem('snakeBankTransactions');
+        localStorage.removeItem('snakeBankFirstDepositDate');
+        
+        let depositedAmount = parseInt(localStorage.getItem('snakeBankDeposited') || '0');
+        let totalEarnings = parseInt(localStorage.getItem('snakeBankEarnings') || '0');
+        let monthlyPool = parseInt(localStorage.getItem('snakeBankMonthlyPool') || '830000'); // 50% of monthly FD profit distributed
+        let lastPoolReset = localStorage.getItem('snakeBankLastPoolReset') || '';
+        let firstDepositDate = localStorage.getItem('snakeBankFirstDepositDate') || '';
+        let hasDeposited = depositedAmount > 0;
+        let transactions = JSON.parse(localStorage.getItem('snakeBankTransactions') || '[]');
+
+        // Check if we need to reset the pool (on the 30th of each month)
+        function checkAndResetPool() {
+            if (!firstDepositDate) return false; // No deposit yet
+            
+            const today = new Date();
+            const firstDeposit = new Date(firstDepositDate);
+            const daysSinceFirstDeposit = Math.floor((today - firstDeposit) / (1000 * 60 * 60 * 24));
+            const lastResetDate = lastPoolReset ? new Date(lastPoolReset) : null;
+            
+            // Check if it's been exactly 30 days since first deposit (or multiples of 30)
+            const isWithdrawalDay = daysSinceFirstDeposit > 0 && daysSinceFirstDeposit % 30 === 0;
+            
+            if (isWithdrawalDay) {
+                // Check if we already reset today
+                if (!lastResetDate || today.toDateString() !== lastResetDate.toDateString()) {
+                    // Reset the pool to ₦830,000 (50% of monthly FD profit)
+                    monthlyPool = 830000;
+                    localStorage.setItem('snakeBankMonthlyPool', monthlyPool);
+                    
+                    const resetDateStr = today.toISOString();
+                    localStorage.setItem('snakeBankLastPoolReset', resetDateStr);
+                    lastPoolReset = resetDateStr;
+                    
+                    addTransaction('Pool Reset', 0, '30-day cycle complete - withdraw now!');
+                    showNotification('🎉 Withdrawal day! Pool is ₦830,000!', 'success');
+                }
+            }
+            
+            return isWithdrawalDay;
+        }
+
+        function isWithdrawalDay() {
+            if (!firstDepositDate) return false;
+            
+            const today = new Date();
+            const firstDeposit = new Date(firstDepositDate);
+            const daysSinceFirstDeposit = Math.floor((today - firstDeposit) / (1000 * 60 * 60 * 24));
+            
+            // Withdrawal day is every 30 days from first deposit
+            return daysSinceFirstDeposit > 0 && daysSinceFirstDeposit % 30 === 0;
+        }
+
+        function getDaysUntilWithdrawal() {
+            if (!firstDepositDate) return 0;
+            
+            const today = new Date();
+            const firstDeposit = new Date(firstDepositDate);
+            const daysSinceFirstDeposit = Math.floor((today - firstDeposit) / (1000 * 60 * 60 * 24));
+            
+            // Calculate days until next 30-day cycle
+            const daysInCurrentCycle = daysSinceFirstDeposit % 30;
+            return 30 - daysInCurrentCycle;
+        }
+
+        // Game State
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const gridSize = 20;
+        const tileCountX = canvas.width / gridSize;  // 20 tiles wide
+        const tileCountY = canvas.height / gridSize; // 30 tiles tall
+
+        let snake = [{ x: 10, y: 10 }];
+        let velocity = { x: 0, y: 0 };
+        let food = { x: 15, y: 15 };
+        let gameLoop = null;
+        let isGameRunning = false;
+        let isPaused = false;
+        let gameSpeed = 100;
+        let gameTimer = 30;
+        let timerInterval = null;
+        let roundEarnings = 0;
+        let lastTapTime = 0;
+
+        function formatNaira(amount) {
+            return '₦' + amount.toLocaleString();
+        }
+
+        function getFoodValue() {
+            // Base value: ₦10
+            // +₦10 for every ₦1,000 deposited
+            const baseValue = 10;
+            const bonusValue = Math.floor(depositedAmount / 1000) * 10;
+            return baseValue + bonusValue;
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification ' + type + ' active';
+            
+            setTimeout(() => {
+                notification.className = 'notification';
+            }, 3000);
+        }
+
+        function addTransaction(type, amount, description) {
+            const transaction = {
+                type,
+                amount,
+                description,
+                date: new Date().toISOString()
+            };
+            
+            transactions.unshift(transaction);
+            if (transactions.length > 20) transactions = transactions.slice(0, 20);
+            
+            localStorage.setItem('snakeBankTransactions', JSON.stringify(transactions));
+            updateTransactionList();
+        }
+
+        function updateTransactionList() {
+            const list = document.getElementById('transactionList');
+            
+            if (transactions.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <div>No transactions yet</div>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = transactions.map(t => {
+                const date = new Date(t.date);
+                const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const isPositive = t.amount > 0;
+                
+                return `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-type">${t.type}</div>
+                            <div class="transaction-date">${dateStr}</div>
+                        </div>
+                        <div class="transaction-amount ${isPositive ? 'positive' : 'negative'}">
+                            ${isPositive ? '+' : ''}${formatNaira(t.amount)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateUI() {
+            // Always show total balance (deposit + earnings)
+            const totalBalance = depositedAmount + totalEarnings;
+            
+            const totalBalanceEl = document.getElementById('totalBalance');
+            const depositDisplayEl = document.getElementById('depositDisplay');
+            const totalEarningsEl = document.getElementById('totalEarnings');
+            const gameBalanceEl = document.getElementById('gameBalance');
+            const monthlyPoolEl = document.getElementById('monthlyPool');
+            
+            if (totalBalanceEl) totalBalanceEl.textContent = formatNaira(totalBalance);
+            if (depositDisplayEl) depositDisplayEl.textContent = formatNaira(depositedAmount);
+            if (totalEarningsEl) totalEarningsEl.textContent = formatNaira(totalEarnings);
+            if (gameBalanceEl) gameBalanceEl.textContent = formatNaira(totalEarnings);
+            if (monthlyPoolEl) monthlyPoolEl.textContent = formatNaira(monthlyPool);
+
+            // Update balance color based on total
+            if (totalBalanceEl) {
+                if (totalBalance < 0) {
+                    totalBalanceEl.style.color = 'var(--danger)';
+                } else {
+                    totalBalanceEl.style.color = 'var(--text-light)';
+                }
+            }
+
+            // Update earnings color
+            if (totalEarningsEl) {
+                if (totalEarnings < 0) {
+                    totalEarningsEl.classList.add('danger');
+                    totalEarningsEl.classList.remove('success');
+                } else if (totalEarnings > 0) {
+                    totalEarningsEl.classList.add('success');
+                    totalEarningsEl.classList.remove('danger');
+                } else {
+                    totalEarningsEl.classList.remove('success');
+                    totalEarningsEl.classList.remove('danger');
+                }
+            }
+            
+            if (gameBalanceEl) {
+                if (totalEarnings < 0) {
+                    gameBalanceEl.classList.add('negative');
+                } else {
+                    gameBalanceEl.classList.remove('negative');
+                }
+            }
+
+            // Update status
+            const daysUntil = getDaysUntilWithdrawal();
+            const canWithdrawToday = isWithdrawalDay();
+            const balanceStatusEl = document.getElementById('balanceStatus');
+            
+            if (balanceStatusEl) {
+                if (!hasDeposited) {
+                    balanceStatusEl.textContent = 'Deposit to start playing for rewards';
+                } else if (!canWithdrawToday) {
+                    if (daysUntil === 1) {
+                        balanceStatusEl.textContent = `Withdrawal unlocks tomorrow! Pool: ${formatNaira(monthlyPool)}`;
+                    } else if (daysUntil === 0) {
+                        balanceStatusEl.textContent = 'Make your first deposit to start 30-day cycle';
+                    } else {
+                        balanceStatusEl.textContent = `Withdrawal in ${daysUntil} days (30-day cycle)`;
+                    }
+                } else {
+                    // Today is withdrawal day!
+                    if (monthlyPool === 0 && depositedAmount > 0) {
+                        balanceStatusEl.textContent = '⚠️ Pool depleted! Only deposit withdrawal available.';
+                    } else if (monthlyPool === 0) {
+                        balanceStatusEl.textContent = 'Pool depleted! All funds withdrawn.';
+                    } else {
+                        balanceStatusEl.textContent = `🔥 WITHDRAWAL DAY! ${formatNaira(monthlyPool)} remaining!`;
+                    }
+                }
+            }
+
+            // Update withdraw button - keep it always enabled
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            if (withdrawBtn) {
+                withdrawBtn.disabled = false;
+                withdrawBtn.textContent = 'Withdraw';
+            }
+
+            // Update food reward display in settings
+            const foodRewardEl = document.getElementById('foodRewardValue');
+            if (foodRewardEl) {
+                const foodValue = getFoodValue();
+                foodRewardEl.textContent = `₦${foodValue}/rat`;
+            }
+
+            updateTransactionList();
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            if (screenId === 'homeScreen') {
+                document.querySelectorAll('.nav-item')[0].classList.add('active');
+            } else if (screenId === 'settingsScreen') {
+                document.querySelectorAll('.nav-item')[1].classList.add('active');
+            } else if (screenId === 'gameScreen') {
+                // Update overlay when entering game screen
+                updateGameOverlay();
+            }
+
+            currentScreen = screenId;
+
+            // Stop game if leaving game screen
+            if (screenId !== 'gameScreen' && (isGameRunning || isPaused)) {
+                if (gameLoop) {
+                    clearInterval(gameLoop);
+                    gameLoop = null;
+                }
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                isGameRunning = false;
+                isPaused = false;
+                resetGame();
+            }
+        }
+
+        function openDepositModal() {
+            document.getElementById('depositModal').classList.add('active');
+            document.getElementById('currentDepositModal').textContent = formatNaira(depositedAmount);
+            document.getElementById('depositAmount').value = '2000';
+            updateDepositPreview();
+        }
+
+        function updateDepositPreview() {
+            const amount = parseInt(document.getElementById('depositAmount').value) || 0;
+            const bonus = Math.floor(amount / 1000) * 100;
+            const newTotal = depositedAmount + amount;
+            const newFoodValue = Math.floor(newTotal / 1000) * 10 + 10; // Base 10 + bonus
+            const preview = document.getElementById('depositPreview');
+            
+            if (amount > 0) {
+                if (newTotal > 50000) {
+                    preview.innerHTML = `<span style="color: var(--danger);">⚠️ Exceeds maximum limit! You can deposit max ₦${(50000 - depositedAmount).toLocaleString()}</span>`;
+                } else {
+                    let message = `🐀 Your food will be worth ₦${newFoodValue} per rat`;
+                    if (bonus > 0) {
+                        message += ` | 💰 +₦${bonus} instant bonus`;
+                    }
+                    preview.innerHTML = message;
+                    preview.style.color = 'var(--success)';
+                }
+            } else {
+                preview.innerHTML = '';
+            }
+        }
+
+        function openWithdrawModal() {
+            if (!hasDeposited) {
+                showNotification('Please make a deposit first', 'error');
+                return;
+            }
+
+            // Check if today is withdrawal day (30 days from first deposit)
+            if (!isWithdrawalDay()) {
+                const daysUntil = getDaysUntilWithdrawal();
+                showNotification(`Withdrawals only on 30-day cycle. ${daysUntil} day${daysUntil === 1 ? '' : 's'} to go!`, 'error');
+                return;
+            }
+
+            const totalBalance = depositedAmount + totalEarnings;
+            let withdrawable = 0;
+            let infoMessage = '';
+
+            if (monthlyPool === 0) {
+                // Pool depleted - can only withdraw deposit
+                if (depositedAmount <= 0) {
+                    showNotification('You have already withdrawn all your funds.', 'error');
+                    return;
+                }
+                
+                withdrawable = depositedAmount;
+                infoMessage = `
+                    <strong>⚠️ Pool Depleted!</strong><br><br>
+                    Pool balance: ₦0 (all earnings withdrawn by others)<br>
+                    Your deposit: ${formatNaira(depositedAmount)}<br>
+                    Your earnings: ${formatNaira(totalEarnings)} <span style="color: var(--danger);">(lost - pool empty)</span><br><br>
+                    You can only withdraw your original deposit.
+                `;
+            } else {
+                // Pool available - can withdraw total balance up to pool limit
+                withdrawable = Math.min(totalBalance, monthlyPool);
+                infoMessage = `
+                    <strong>🎉 WITHDRAWAL DAY (30th)</strong><br><br>
+                    Available right now: ${formatNaira(monthlyPool)}<br>
+                    Your total balance: ${formatNaira(totalBalance)}<br>
+                    <span style="opacity: 0.8;">(Deposit: ${formatNaira(depositedAmount)} + Earnings: ${formatNaira(totalEarnings)})</span><br><br>
+                    <strong style="color: var(--danger);">First-come, first-serve! Others are withdrawing now!</strong>
+                `;
+            }
+
+            document.getElementById('withdrawableAmount').textContent = formatNaira(withdrawable);
+            document.getElementById('withdrawInfo').innerHTML = infoMessage;
+            
+            document.getElementById('confirmWithdrawBtn').disabled = withdrawable <= 0;
+            document.getElementById('withdrawModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function processDeposit() {
+            const amount = parseInt(document.getElementById('depositAmount').value);
+            
+            if (!amount || amount < 1000) {
+                showNotification('Please enter an amount of at least ₦1,000', 'error');
+                return;
+            }
+
+            // Check if would exceed maximum
+            if (depositedAmount + amount > 50000) {
+                const remaining = 50000 - depositedAmount;
+                showNotification(`Maximum deposit is ₦50,000. You can only deposit ₦${remaining.toLocaleString()} more.`, 'error');
+                return;
+            }
+
+            // Calculate bonus: ₦100 for every ₦1,000
+            const bonus = Math.floor(amount / 1000) * 100;
+
+            depositedAmount += amount;
+            hasDeposited = true;
+            
+            // Set first deposit date if this is the first deposit
+            if (!firstDepositDate) {
+                firstDepositDate = new Date().toISOString();
+                localStorage.setItem('snakeBankFirstDepositDate', firstDepositDate);
+            }
+
+            localStorage.setItem('snakeBankDeposited', depositedAmount);
+            localStorage.setItem('snakeBankHasDeposited', 'true');
+
+            addTransaction('Deposit', amount, `Deposit + ₦${bonus} bonus`);
+            
+            // Add bonus to balance if there's any
+            if (bonus > 0) {
+                totalEarnings += bonus;
+                localStorage.setItem('snakeBankEarnings', totalEarnings);
+            }
+
+            updateUI();
+            updateGameOverlay(); // Update game screen if they go there
+            closeModal('depositModal');
+            
+            if (bonus > 0) {
+                showNotification(`Deposited ${formatNaira(amount)} + ${formatNaira(bonus)} bonus!`, 'success');
+            } else {
+                showNotification(`Successfully deposited ${formatNaira(amount)}!`, 'success');
+            }
+        }
+
+        function processWithdraw() {
+            // Double-check it's withdrawal day
+            if (!isWithdrawalDay()) {
+                showNotification('Withdrawals only available on the 30th!', 'error');
+                return;
+            }
+
+            const totalBalance = depositedAmount + totalEarnings;
+            let withdrawable = 0;
+            let description = '';
+
+            if (monthlyPool === 0) {
+                // Pool empty - can only withdraw deposit
+                withdrawable = depositedAmount;
+                description = 'Deposit withdrawal (pool depleted - earnings lost)';
+                
+                if (withdrawable <= 0) {
+                    showNotification('No funds available for withdrawal', 'error');
+                    return;
+                }
+
+                // Only deduct deposit, earnings are lost
+                depositedAmount = 0;
+                totalEarnings = 0; // Earnings lost when pool is empty
+                
+                localStorage.setItem('snakeBankDeposited', depositedAmount);
+                localStorage.setItem('snakeBankEarnings', totalEarnings);
+                
+            } else {
+                // Pool available - can withdraw total balance up to pool limit
+                withdrawable = Math.min(totalBalance, monthlyPool);
+                description = `30th withdrawal - ${formatNaira(monthlyPool - withdrawable)} remaining in pool`;
+                
+                if (withdrawable <= 0) {
+                    showNotification('No funds available for withdrawal', 'error');
+                    return;
+                }
+
+                // Deduct from pool
+                monthlyPool -= withdrawable;
+                localStorage.setItem('snakeBankMonthlyPool', monthlyPool);
+
+                // Deduct from user's balance (earnings first, then deposit if needed)
+                let remaining = withdrawable;
+                
+                if (totalEarnings > 0) {
+                    const earningsToDeduct = Math.min(totalEarnings, remaining);
+                    totalEarnings -= earningsToDeduct;
+                    remaining -= earningsToDeduct;
+                }
+                
+                if (remaining > 0 && depositedAmount > 0) {
+                    const depositToDeduct = Math.min(depositedAmount, remaining);
+                    depositedAmount -= depositToDeduct;
+                    remaining -= depositToDeduct;
+                }
+                
+                localStorage.setItem('snakeBankEarnings', totalEarnings);
+                localStorage.setItem('snakeBankDeposited', depositedAmount);
+            }
+
+            addTransaction('Withdrawal', -withdrawable, description);
+            updateUI();
+            closeModal('withdrawModal');
+            
+            if (monthlyPool === 0 && totalEarnings === 0) {
+                showNotification(`Withdrew ${formatNaira(withdrawable)}. Sorry, earnings were lost (pool empty).`, 'error');
+            } else {
+                showNotification(`Withdrew ${formatNaira(withdrawable)}! Pool now: ${formatNaira(monthlyPool)}`, 'success');
+            }
+        }
+
+        // Game Functions
+        function startGame() {
+            if (isGameRunning || !hasDeposited) {
+                if (!hasDeposited) {
+                    showNotification('Please make a deposit first to play', 'error');
+                }
+                return;
+            }
+            
+            // Hide main overlay
+            document.getElementById('gameOverlay').classList.add('hidden');
+            
+            // Show countdown
+            showCountdown();
+        }
+
+        function showCountdown() {
+            const countdownOverlay = document.getElementById('countdownOverlay');
+            const countdownNumber = document.getElementById('countdownNumber');
+            
+            if (!countdownOverlay || !countdownNumber) {
+                // Elements don't exist, start game immediately
+                beginGame();
+                return;
+            }
+            
+            let count = 3;
+            
+            countdownOverlay.classList.add('active');
+            countdownNumber.textContent = count;
+            
+            const countdownInterval = setInterval(() => {
+                count--;
+                
+                if (count > 0) {
+                    countdownNumber.textContent = count;
+                    // Restart animation
+                    countdownNumber.style.animation = 'none';
+                    setTimeout(() => {
+                        countdownNumber.style.animation = 'countdown-pulse 1s ease-out';
+                    }, 10);
+                } else {
+                    // Show GO!
+                    countdownNumber.textContent = 'GO!';
+                    countdownNumber.style.animation = 'none';
+                    setTimeout(() => {
+                        countdownNumber.style.animation = 'countdown-pulse 0.5s ease-out';
+                    }, 10);
+                    
+                    // Start actual game after brief delay
+                    setTimeout(() => {
+                        countdownOverlay.classList.remove('active');
+                        beginGame();
+                    }, 500);
+                    
+                    clearInterval(countdownInterval);
+                }
+            }, 1000);
+        }
+
+        function beginGame() {
+            // Clear any existing intervals first
+            if (gameLoop) clearInterval(gameLoop);
+            if (timerInterval) clearInterval(timerInterval);
+            
+            snake = [{ x: 10, y: 10 }];
+            velocity = { x: 1, y: 0 };
+            gameSpeed = 100;
+            gameTimer = 30;
+            roundEarnings = 0;
+            isGameRunning = true;
+            isPaused = false;
+            
+            // Start timer
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                if (!isPaused) {
+                    gameTimer--;
+                    updateTimerDisplay();
+                    
+                    if (gameTimer <= 0) {
+                        endRound();
+                    }
+                }
+            }, 1000);
+            
+            generateFood();
+            
+            gameLoop = setInterval(update, gameSpeed);
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('gameTimer');
+            if (!timerEl) return;
+            
+            timerEl.textContent = gameTimer;
+            
+            if (gameTimer <= 5) {
+                timerEl.className = 'game-timer danger';
+            } else if (gameTimer <= 10) {
+                timerEl.className = 'game-timer warning';
+            } else {
+                timerEl.className = 'game-timer';
+            }
+        }
+
+        function togglePause() {
+            if (!isGameRunning) return;
+            
+            isPaused = !isPaused;
+            
+            if (isPaused) {
+                clearInterval(gameLoop);
+                clearInterval(timerInterval);
+                
+                // Show pause overlay
+                const overlay = document.getElementById('gameOverlay');
+                overlay.querySelector('.overlay-icon').textContent = '⏸️';
+                overlay.querySelector('.overlay-title').textContent = 'Paused';
+                overlay.querySelector('.overlay-subtitle').textContent = 'Tap to resume';
+                overlay.classList.remove('hidden');
+            } else {
+                // Resume
+                document.getElementById('gameOverlay').classList.add('hidden');
+                
+                // Resume game loop
+                gameLoop = setInterval(update, gameSpeed);
+                
+                // Resume timer
+                timerInterval = setInterval(() => {
+                    if (!isPaused) {
+                        gameTimer--;
+                        updateTimerDisplay();
+                        if (gameTimer <= 0) {
+                            endRound();
+                        }
+                    }
+                }, 1000);
+            }
+        }
+
+        function endRound() {
+            clearInterval(gameLoop);
+            clearInterval(timerInterval);
+            isGameRunning = false;
+            isPaused = false;
+            
+            // Save earnings
+            totalEarnings += roundEarnings;
+            localStorage.setItem('snakeBankEarnings', totalEarnings);
+            
+            // Log transaction
+            if (roundEarnings !== 0) {
+                const description = roundEarnings > 0 ? 'Game round earnings' : 'Game round loss';
+                addTransaction('Game Round', roundEarnings, description);
+            }
+            
+            // Show summary overlay
+            showRoundSummary();
+            updateUI();
+        }
+
+        function showRoundSummary() {
+            const overlay = document.getElementById('gameOverlay');
+            const content = overlay.querySelector('.overlay-content');
+            
+            // Check if died (earnings = 0) or completed round
+            const isDeath = roundEarnings === 0 && gameTimer > 0;
+            
+            if (isDeath) {
+                content.innerHTML = `
+                    <div class="overlay-icon">💀</div>
+                    <div class="overlay-title">You Died!</div>
+                    <div class="overlay-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Round Earnings:</span>
+                            <span class="stat-value negative">₦0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Total Earnings:</span>
+                            <span class="stat-value ${totalEarnings >= 0 ? 'positive' : 'negative'}">${formatNaira(totalEarnings)}</span>
+                        </div>
+                        <div style="margin-top: 15px; font-size: 0.9em; opacity: 0.8;">
+                            Die before 30s = lose everything! 💔
+                        </div>
+                    </div>
+                    <button class="play-again-btn" onclick="resetGame()">Play Again</button>
+                `;
+            } else {
+                content.innerHTML = `
+                    <div class="overlay-icon">🎉</div>
+                    <div class="overlay-title">Round Complete!</div>
+                    <div class="overlay-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Round Earnings:</span>
+                            <span class="stat-value ${roundEarnings >= 0 ? 'positive' : 'negative'}">${formatNaira(roundEarnings)}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Total Earnings:</span>
+                            <span class="stat-value ${totalEarnings >= 0 ? 'positive' : 'negative'}">${formatNaira(totalEarnings)}</span>
+                        </div>
+                    </div>
+                    <button class="play-again-btn" onclick="resetGame()">Play Again</button>
+                `;
+            }
+            
+            overlay.classList.remove('hidden');
+        }
+
+        function resetGame() {
+            const overlay = document.getElementById('gameOverlay');
+            overlay.querySelector('.overlay-content').innerHTML = `
+                <div class="overlay-icon">🎮</div>
+                <div class="overlay-title">Tap to Start</div>
+                <div class="overlay-subtitle">Swipe to control • Double-tap to pause</div>
+            `;
+            overlay.classList.remove('hidden');
+            
+            // Reset game state
+            snake = [{ x: 10, y: 10 }];
+            velocity = { x: 0, y: 0 };
+            gameTimer = 30;
+            roundEarnings = 0;
+            
+            draw();
+        }
+
+        function update() {
+            if (isPaused) return;
+            
+            const head = { x: snake[0].x + velocity.x, y: snake[0].y + velocity.y };
+            
+            if (head.x < 0 || head.x >= tileCountX || head.y < 0 || head.y >= tileCountY) {
+                gameOver();
+                return;
+            }
+            
+            for (let segment of snake) {
+                if (head.x === segment.x && head.y === segment.y) {
+                    gameOver();
+                    return;
+                }
+            }
+            
+            snake.unshift(head);
+            
+            if (head.x === food.x && head.y === food.y) {
+                const foodValue = getFoodValue();
+                roundEarnings += foodValue;
+                generateFood();
+                
+                if (roundEarnings % 100 === 0 && gameSpeed > 50) {
+                    gameSpeed -= 5;
+                    clearInterval(gameLoop);
+                    gameLoop = setInterval(update, gameSpeed);
+                }
+            } else {
+                snake.pop();
+            }
+            
+            draw();
+        }
+
+        function draw() {
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = '#34495e';
+            ctx.lineWidth = 0.5;
+            
+            // Draw vertical lines
+            for (let i = 0; i <= tileCountX; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * gridSize, 0);
+                ctx.lineTo(i * gridSize, canvas.height);
+                ctx.stroke();
+            }
+            
+            // Draw horizontal lines
+            for (let i = 0; i <= tileCountY; i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, i * gridSize);
+                ctx.lineTo(canvas.width, i * gridSize);
+                ctx.stroke();
+            }
+            
+            // Draw food (rat) with subtle glow
+            ctx.shadowBlur = 5;
+            ctx.shadowColor = 'rgba(255, 217, 61, 0.3)';
+            
+            const foodCenterX = food.x * gridSize + gridSize / 2;
+            const foodCenterY = food.y * gridSize + gridSize / 2;
+            
+            // Draw rat emoji
+            ctx.font = `${gridSize * 0.9}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🐀', foodCenterX, foodCenterY);
+            
+            ctx.shadowBlur = 0;
+            
+            // Draw snake with realistic look
+            snake.forEach((segment, index) => {
+                const centerX = segment.x * gridSize + gridSize / 2;
+                const centerY = segment.y * gridSize + gridSize / 2;
+                const radius = gridSize / 2 - 1;
+                
+                if (index === 0) {
+                    // Head - more detailed
+                    ctx.save();
+                    
+                    // Shadow for depth
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+                    ctx.shadowOffsetX = 2;
+                    ctx.shadowOffsetY = 2;
+                    
+                    // Head gradient - bright green
+                    const headGradient = ctx.createRadialGradient(
+                        centerX - 3, centerY - 3, 2,
+                        centerX, centerY, radius
+                    );
+                    headGradient.addColorStop(0, '#4cd964');
+                    headGradient.addColorStop(0.6, '#34c759');
+                    headGradient.addColorStop(1, '#248a3d');
+                    
+                    ctx.fillStyle = headGradient;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.shadowBlur = 0;
+                    
+                    // Eyes
+                    const eyeSize = 4;
+                    let eyeOffsetX = 4;
+                    let eyeOffsetY = 3;
+                    
+                    // Determine eye position based on direction
+                    if (velocity.x > 0) { // Moving right
+                        // Eyes on right side
+                        ctx.fillStyle = 'white';
+                        ctx.beginPath();
+                        ctx.arc(centerX + eyeOffsetX, centerY - eyeOffsetY, eyeSize, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(centerX + eyeOffsetX, centerY + eyeOffsetY, eyeSize, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        // Pupils
+                        ctx.fillStyle = '#1a1a2e';
+                        ctx.beginPath();
+                        ctx.arc(centerX + eyeOffsetX + 1, centerY - eyeOffsetY, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(centerX + eyeOffsetX + 1, centerY + eyeOffsetY, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (velocity.x < 0) { // Moving left
+                        ctx.fillStyle = 'white';
+                        ctx.beginPath();
+                        ctx.arc(centerX - eyeOffsetX, centerY - eyeOffsetY, eyeSize, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(centerX - eyeOffsetX, centerY + eyeOffsetY, eyeSize, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        ctx.fillStyle = '#1a1a2e';
+                        ctx.beginPath();
+                        ctx.arc(centerX - eyeOffsetX - 1, centerY - eyeOffsetY, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(centerX - eyeOffsetX - 1, centerY + eyeOffsetY, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (velocity.y > 0) { // Moving down
+                        ctx.fillStyle = 'white';
+                        ctx.beginPath();
+                        ctx.arc(centerX - eyeOffsetY, centerY + eyeOffsetX, eyeSize, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(centerX + eyeOffsetY, centerY + eyeOffsetX, eyeSize, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        ctx.fillStyle = '#1a1a2e';
+                        ctx.beginPath();
+                        ctx.arc(centerX - eyeOffsetY, centerY + eyeOffsetX + 1, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(centerX + eyeOffsetY, centerY + eyeOffsetX + 1, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else { // Moving up or initial
+                        ctx.fillStyle = 'white';
+                        ctx.beginPath();
+                        ctx.arc(centerX - eyeOffsetY, centerY - eyeOffsetX, eyeSize, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(centerX + eyeOffsetY, centerY - eyeOffsetX, eyeSize, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        ctx.fillStyle = '#1a1a2e';
+                        ctx.beginPath();
+                        ctx.arc(centerX - eyeOffsetY, centerY - eyeOffsetX - 1, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(centerX + eyeOffsetY, centerY - eyeOffsetX - 1, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    
+                    // Eye shine - adaptive to direction
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                    if (velocity.x > 0 || velocity.x < 0) {
+                        // Moving horizontally
+                        ctx.beginPath();
+                        ctx.arc(centerX + (velocity.x > 0 ? eyeOffsetX : -eyeOffsetX) - 1, centerY - eyeOffsetY - 1, 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(centerX + (velocity.x > 0 ? eyeOffsetX : -eyeOffsetX) - 1, centerY + eyeOffsetY - 1, 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Moving vertically
+                        ctx.beginPath();
+                        ctx.arc(centerX - eyeOffsetY - 1, centerY + (velocity.y > 0 ? eyeOffsetX : -eyeOffsetX) - 1, 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.arc(centerX + eyeOffsetY - 1, centerY + (velocity.y > 0 ? eyeOffsetX : -eyeOffsetX) - 1, 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    
+                    ctx.restore();
+                } else {
+                    // Body segments - darker green with fade
+                    const alpha = 1 - (index / snake.length) * 0.4;
+                    
+                    ctx.save();
+                    
+                    // Shadow
+                    ctx.shadowBlur = 5;
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+                    ctx.shadowOffsetX = 1;
+                    ctx.shadowOffsetY = 1;
+                    
+                    // Body gradient
+                    const bodyGradient = ctx.createRadialGradient(
+                        centerX - 2, centerY - 2, 2,
+                        centerX, centerY, radius
+                    );
+                    bodyGradient.addColorStop(0, `rgba(76, 217, 100, ${alpha})`);
+                    bodyGradient.addColorStop(0.6, `rgba(52, 199, 89, ${alpha})`);
+                    bodyGradient.addColorStop(1, `rgba(36, 138, 61, ${alpha})`);
+                    
+                    ctx.fillStyle = bodyGradient;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Add scale pattern
+                    if (index % 2 === 0) {
+                        ctx.fillStyle = `rgba(255, 255, 255, ${0.1 * alpha})`;
+                        ctx.beginPath();
+                        ctx.arc(centerX, centerY, radius * 0.6, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    
+                    ctx.restore();
+                }
+            });
+        }
+
+        function generateFood() {
+            let newFood;
+            let isOnSnake;
+            
+            do {
+                isOnSnake = false;
+                newFood = {
+                    x: Math.floor(Math.random() * tileCountX),
+                    y: Math.floor(Math.random() * tileCountY)
+                };
+                
+                for (let segment of snake) {
+                    if (segment.x === newFood.x && segment.y === newFood.y) {
+                        isOnSnake = true;
+                        break;
+                    }
+                }
+            } while (isOnSnake);
+            
+            food = newFood;
+        }
+
+        function gameOver() {
+            // Death before 30s = lose everything earned in this round
+            roundEarnings = 0;
+            
+            // End the round immediately (will save 0 earnings)
+            endRound();
+        }
+
+        function changeDirection(direction) {
+            if (!isGameRunning || isPaused) return;
+            
+            switch(direction) {
+                case 'UP':
+                    if (velocity.y === 0) velocity = { x: 0, y: -1 };
+                    break;
+                case 'DOWN':
+                    if (velocity.y === 0) velocity = { x: 0, y: 1 };
+                    break;
+                case 'LEFT':
+                    if (velocity.x === 0) velocity = { x: -1, y: 0 };
+                    break;
+                case 'RIGHT':
+                    if (velocity.x === 0) velocity = { x: 1, y: 0 };
+                    break;
+            }
+        }
+
+        // Click to start game / resume from pause
+        const gameOverlay = document.getElementById('gameOverlay');
+        const canvasWrapper = document.querySelector('.game-canvas-wrapper');
+        
+        gameOverlay.addEventListener('click', handleOverlayClick);
+        gameOverlay.addEventListener('touchend', handleOverlayTap);
+        canvas.addEventListener('click', handleCanvasClick);
+        canvas.addEventListener('touchend', handleCanvasTap);
+
+        function handleOverlayClick(e) {
+            if (!isGameRunning && !isPaused) {
+                // Start game
+                startGame();
+            } else if (isPaused) {
+                // Resume from pause
+                togglePause();
+            }
+        }
+
+        function handleOverlayTap(e) {
+            e.preventDefault();
+            if (!isGameRunning && !isPaused) {
+                // Start game
+                startGame();
+            } else if (isPaused) {
+                // Resume from pause
+                togglePause();
+            }
+        }
+
+        function handleCanvasClick(e) {
+            // This handles clicks when game is running (for double-tap detection)
+            if (isGameRunning && !isPaused) {
+                const currentTime = new Date().getTime();
+                const tapInterval = currentTime - lastTapTime;
+                
+                if (tapInterval < 300 && tapInterval > 0) {
+                    // Double click detected - toggle pause
+                    e.preventDefault();
+                    togglePause();
+                }
+                
+                lastTapTime = currentTime;
+            }
+        }
+
+        function handleCanvasTap(e) {
+            if (!isGameRunning || isPaused) return;
+            
+            const currentTime = new Date().getTime();
+            const tapInterval = currentTime - lastTapTime;
+            
+            if (tapInterval < 300 && tapInterval > 0) {
+                // Double tap detected - toggle pause
+                e.preventDefault();
+                togglePause();
+            }
+            
+            lastTapTime = currentTime;
+        }
+
+        // Swipe controls
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchEndX = 0;
+        let touchEndY = 0;
+
+        canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+        canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+        canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+
+        let mouseDown = false;
+        canvas.addEventListener('mousedown', handleMouseDown);
+        canvas.addEventListener('mousemove', handleMouseMove);
+        canvas.addEventListener('mouseup', handleMouseUp);
+
+        function handleTouchStart(e) {
+            if (!isGameRunning || isPaused) return;
+            e.preventDefault();
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }
+
+        function handleTouchMove(e) {
+            if (!isGameRunning || isPaused) return;
+            e.preventDefault();
+        }
+
+        function handleTouchEnd(e) {
+            if (!isGameRunning || isPaused) return;
+            e.preventDefault();
+            touchEndX = e.changedTouches[0].clientX;
+            touchEndY = e.changedTouches[0].clientY;
+            handleSwipe();
+        }
+
+        function handleMouseDown(e) {
+            if (!isGameRunning || isPaused) return;
+            e.preventDefault();
+            mouseDown = true;
+            touchStartX = e.clientX;
+            touchStartY = e.clientY;
+        }
+
+        function handleMouseMove(e) {
+            if (!isGameRunning || isPaused || !mouseDown) return;
+            e.preventDefault();
+        }
+
+        function handleMouseUp(e) {
+            if (!isGameRunning || isPaused || !mouseDown) return;
+            e.preventDefault();
+            mouseDown = false;
+            touchEndX = e.clientX;
+            touchEndY = e.clientY;
+            handleSwipe();
+        }
+
+        function handleSwipe() {
+            const deltaX = touchEndX - touchStartX;
+            const deltaY = touchEndY - touchStartY;
+            
+            const minSwipeDistance = 30;
+            
+            if (Math.abs(deltaX) < minSwipeDistance && Math.abs(deltaY) < minSwipeDistance) {
+                return;
+            }
+            
+            let direction;
+            
+            if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX > 0) {
+                    direction = 'RIGHT';
+                    showDirectionIndicator('right');
+                } else {
+                    direction = 'LEFT';
+                    showDirectionIndicator('left');
+                }
+            } else {
+                if (deltaY > 0) {
+                    direction = 'DOWN';
+                    showDirectionIndicator('down');
+                } else {
+                    direction = 'UP';
+                    showDirectionIndicator('up');
+                }
+            }
+            
+            changeDirection(direction);
+        }
+
+        function showDirectionIndicator(dir) {
+            document.querySelectorAll('.direction-indicator').forEach(ind => {
+                ind.classList.remove('active');
+            });
+            
+            const indicator = document.getElementById('indicator' + dir.charAt(0).toUpperCase() + dir.slice(1));
+            if (indicator) {
+                indicator.classList.add('active');
+                setTimeout(() => {
+                    indicator.classList.remove('active');
+                }, 200);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!isGameRunning || isPaused) return;
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    e.preventDefault();
+                    if (velocity.y === 0) velocity = { x: 0, y: -1 };
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    e.preventDefault();
+                    if (velocity.y === 0) velocity = { x: 0, y: 1 };
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    e.preventDefault();
+                    if (velocity.x === 0) velocity = { x: -1, y: 0 };
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    e.preventDefault();
+                    if (velocity.x === 0) velocity = { x: 1, y: 0 };
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    togglePause();
+                    break;
+            }
+        });
+
+        // Initialize App - called after all functions are defined
+        checkAndResetPool();
+        updateUI();
+        draw();
+        
+        // Update game overlay based on deposit status
+        updateGameOverlay();
+
+        function updateGameOverlay() {
+            const overlay = document.getElementById('gameOverlay');
+            const content = overlay.querySelector('.overlay-content');
+            
+            if (!hasDeposited) {
+                content.innerHTML = `
+                    <div class="overlay-icon">💰</div>
+                    <div class="overlay-title">Deposit Required</div>
+                    <div class="overlay-subtitle">Make a deposit to start playing</div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <div class="overlay-icon">🎮</div>
+                    <div class="overlay-title">Tap to Start</div>
+                    <div class="overlay-subtitle">Swipe to control • Double-tap to pause</div>
+                `;
+            }
+        }
+    </script>
+    
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('Service Worker registered successfully:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
